@@ -1,0 +1,15 @@
+# GPU IK & local perception microservice dependencies (Python 3.10 + CUDA)
+# Install PyTorch matching your CUDA version first (e.g., CUDA 12.1):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+numpy>=1.23,<2.0
+scipy>=1.10
+PyYAML>=6.0
+
+# Install NVIDIA cuRobo from upstream:
+#   https://github.com/NVlabs/curobo
+#
+# Install Meta SAM 2.1 from upstream:
+#   https://github.com/facebookresearch/sam2
+#
+# Optional: Ultralytics YOLOE for prompt-free & open-vocabulary detection (AGPL-3.0):
+#   ultralytics>=8.3

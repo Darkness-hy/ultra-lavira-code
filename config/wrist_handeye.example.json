@@ -1,0 +1,27 @@
+{
+  "schema": "task_scoped_wrist_color_calibrations_v1",
+  "frame": "SDK color optical",
+  "parent_frame": "Franka flange F (panda_link8)",
+  "units": "meter",
+  "runtime": "T_O_camera = T_O_EE @ inverse(F_T_EE) @ T_F_camera",
+  "calibrations": {
+    "<WRIST_D405_SERIAL>": {
+      "matrix": [
+        [0.70710678, -0.67249851, -0.21850801, 0.05303301],
+        [0.70710678, 0.67249851, 0.21850801, -0.05303301],
+        [0.0, -0.30901699, 0.95105652, 0.005],
+        [0.0, 0.0, 0.0, 1.0]
+      ],
+      "intrinsics": {
+        "width": 640,
+        "height": 480,
+        "fx": 435.0,
+        "fy": 435.0,
+        "ppx": 320.0,
+        "ppy": 240.0,
+        "model": "distortion.inverse_brown_conrady",
+        "coeffs": [0.0, 0.0, 0.0, 0.0, 0.0]
+      }
+    }
+  }
+}

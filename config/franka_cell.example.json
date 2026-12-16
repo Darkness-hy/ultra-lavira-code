@@ -1,0 +1,74 @@
+{
+  "_doc": "Franka Panda + Franka Hand + RealSense tabletop cell template. Copy to config/franka_cell.json and fill your robot FCI IP, camera serials, and calibrated extrinsics before real-robot execution.",
+  "robot": {
+    "ip": "<FRANKA_FCI_IP>",
+    "dynamics_factor": 0.8,
+    "dynamics_factor_max": 0.8,
+    "dynamics_near": 0.4
+  },
+  "gripper": {
+    "speed": 0.1,
+    "force": 25.0,
+    "width_tol": 0.006,
+    "hold_min_width_m": 0.00035
+  },
+  "cameras": {
+    "cam_head": {
+      "model": "d435i",
+      "serial": "<HEAD_D435I_SERIAL>",
+      "stream": [1280, 720, 30],
+      "sim_size": [1280, 720],
+      "extrinsic_path": "config/T_base_cam.example.txt",
+      "extrinsic_fallback": "config/T_base_cam.example.txt",
+      "sim_fx": null,
+      "depth_corr": null
+    },
+    "cam_right_wrist": {
+      "model": "d405",
+      "serial": "<WRIST_D405_SERIAL>",
+      "stream": [640, 480, 30],
+      "handeye_path": "config/wrist_handeye.example.json",
+      "handeye_fallback": "config/wrist_handeye.example.json",
+      "sim_fx": null,
+      "depth_corr": null,
+      "depth_bias_m": 0.0
+    }
+  },
+  "table_z_in_base": 0.0,
+  "tcp_offset": 0.1034,
+  "fingertip_past_tcp": 0.01,
+  "workspace_base": {
+    "x": [0.25, 0.80],
+    "y": [-0.45, 0.45],
+    "z_min_above_table": 0.005,
+    "z_max": 0.65
+  },
+  "time_scale": 4.5,
+  "stop_file": "/tmp/franka_stop",
+  "max_body_grasp": 0.068,
+  "safety": {
+    "box_lo_world": [-0.75, -0.75, 0.0],
+    "box_hi_world": [0.75, 0.45, 1.7],
+    "min_tip_clear": 0.018,
+    "min_tcp_clear": 0.028,
+    "body_table_clear": 0.018,
+    "use_tip_slack": false,
+    "vel_brake_band": 0.035,
+    "vel_brake_gain": 5.0,
+    "vel_horizon_s": 0.12
+  },
+  "stream": {
+    "control": "velocity",
+    "kp": 4.5,
+    "vmax": 1.25,
+    "vff_tau": 0.06,
+    "smooth_tau": 0.12,
+    "ramp_k": 1.15,
+    "n_stages": 3,
+    "duration_ms": 120,
+    "dynamics": 0.62,
+    "lookahead_s": 0.06,
+    "adapt_period": true,
+    "legacy": false
+  }
+}

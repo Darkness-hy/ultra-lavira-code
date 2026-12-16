@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultra-LaViRA · Tabletop Manipulation</title>
+<style>
+  :root {
+    --bg: #0e1217;
+    --panel: #161b22;
+    --panel-2: #1d242e;
+    --border: #2c3543;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #38bdf8;
+    --green: #2ea043;
+    --green-soft: #143624;
+    --amber: #f59e0b;
+    --amber-soft: #3d2c0e;
+    --red: #e5484d;
+    --red-soft: #3e171b;
+    --magenta: #ec4899;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+  }
+  .pill.ok { background: var(--green-soft); color: #7ee787; border-color: #266039; }
+  .pill.warn { background: var(--amber-soft); color: #fcd34d; border-color: #7c5616; }
+  .pill.err { background: var(--red-soft); color: #ff8a8e; border-color: #8b262c; }
+  .pill.info { background: #102a3c; color: #7dd3fc; border-color: #1f5579; }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover:not(:disabled) { background: #283240; border-color: #4b5a70; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: #1d6fa5; border-color: #2f89c5; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #2381bf; }
+  button.green { background: #238636; border-color: #2ea043; color: #fff; }
+  button.green:hover:not(:disabled) { background: #2ea043; }
+  button.danger { background: #c93035; border-color: #ef4444; color: #fff; }
+  button.danger:hover:not(:disabled) { background: #dc2626; }
+  button.estop {
+    background: #dc2626;
+    border: 2px solid #fca5a5;
+    color: #fff;
+    padding: 7px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  button.estop:hover { background: #ef4444; }
+  button.active-toggle { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; }
+
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 18px 28px 18px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(520px, 1.3fr) minmax(360px, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 1020px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .card-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 13px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .card-bd { padding: 12px 13px; }
+
+  .dual-cam-grid {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.45fr) minmax(300px, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) {
+    .dual-cam-grid { grid-template-columns: 1fr; }
+  }
+  .cam-wrap {
+    position: relative;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    user-select: none;
+  }
+  #camImg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    cursor: pointer;
+  }
+  #wristImg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #070a0f;
+  }
+  .wrist-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(9, 13, 19, 0.88);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 16px;
+  }
+  #camImg.drop-mode { cursor: crosshair; outline: 2px solid var(--amber); }
+  .cam-hint {
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .mode-tab {
+    text-align: center;
+    padding: 8px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .mode-tab.active {
+    background: #102a3c;
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field input[type="text"],
+  .field input[type="number"] {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #0d1117;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .field.full { grid-column: 1 / -1; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .real-box {
+    border: 1px solid #7a262b;
+    background: rgba(122, 38, 43, 0.14);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 6px;
+  }
+  .real-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #ffb4b8;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .obj-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
+  .obj-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+  }
+  .obj-item.sel { border-color: var(--magenta); box-shadow: 0 0 0 1px var(--magenta); }
+  .obj-left { display: flex; align-items: center; gap: 9px; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+  .obj-meta { font-size: 11px; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .badge.body { background: var(--green-soft); color: #7ee787; }
+  .badge.local { background: #10323c; color: #5eead4; }
+  .badge.rim { background: var(--amber-soft); color: #fcd34d; }
+  .badge.no { background: var(--red-soft); color: #ff8a8e; }
+
+  .svg-wrap { background: #12171e; border: 1px solid var(--border); border-radius: 6px; padding: 4px; }
+  svg#topMap { width: 100%; height: 220px; display: block; }
+
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn { padding: 5px 10px; font-size: 12px; }
+  .tab-btn.active { background: #102a3c; border-color: var(--accent); color: #fff; }
+  pre#console {
+    margin: 0;
+    background: #0a0e13;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    height: 210px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .sum-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+  .video-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .video-card video { width: 100%; border-radius: 5px; background: #000; margin-top: 8px; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #1f2937;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 50;
+    display: none;
+    max-width: 420px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>Ultra-LaViRA &middot; Tabletop Manipulation</span>
+    <span class="pill info">LaViRA Pipeline + Code Policy + RSI</span>
+  </div>
+  <div class="pills">
+    <span id="pFci" class="pill">FCI: ...</span>
+    <span id="pGrip" class="pill">Gripper: ...</span>
+    <span id="pD405" class="pill">D405: ...</span>
+    <span id="pGpu" class="pill">GPU: ...</span>
+    <span id="pRt" class="pill">RT: ...</span>
+    <button id="btnRecTop" style="background:#b91c1c;border-color:#f87171;color:#fff;font-weight:700;padding:6px 12px;" onclick="toggleRecord()" title="默认以 30FPS 保存头部 D435i 与腕部 D405 两段 RGB 视频（支持运行中实时启停）">&#9679; 录制 30FPS (头+腕): 开</button>
+    <button id="btnGracefulTop" style="background:#d97706;border-color:#f59e0b;color:#fff;font-weight:700;padding:6px 12px;display:none;" onclick="triggerGracefulStop()">停止任务 (回位)</button>
+    <button class="estop" onclick="triggerEstop()">STOP / 急停</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Top Full-Width Live Dual-Camera Monitor: Head D435i + Wrist D405 -->
+  <div class="dual-cam-grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hd">
+        <span>头相机实时画面 (Head D435i)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="runStateBadge" class="pill">IDLE</span>
+          <button id="btnHeadFeed" class="active-toggle" style="padding:4px 10px;font-size:12px;" onclick="toggleHeadFeed()">实时 RGB (切换 SoM)</button>
+          <button id="btnDropMode" style="padding:4px 10px;font-size:12px;" onclick="toggleDropMode()">点选落点 (Click Drop)</button>
+        </div>
+      </div>
+      <div class="card-bd">
+        <div class="cam-wrap">
+          <img id="camImg" src="/api/head_live.jpg" alt="Head Camera Live View" onclick="onCamClick(event)" />
+        </div>
+        <div class="cam-hint">
+          <span id="camHintText">提示：实时画面支持一键切换 SoM 识别框；点击画面物体可选中，开启「点选落点」可标定投放坐标。</span>
+          <span id="timingText">VA: -- ms</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hd">
+        <span>腕部相机实时画面 (Wrist D405)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="wristLiveBadge" class="pill warn">连接中...</span>
+        </div>
+      </div>
+      <div class="card-bd">
+        <div class="cam-wrap">
+          <img id="wristImg" src="/api/wrist.jpg" alt="Wrist Camera Live View" />
+          <div id="wristEmpty" class="wrist-empty">
+            <div style="font-weight:700;color:#fcd34d;">等待腕部 D405 画面...</div>
+            <div style="font-size:12px;">若持续无画面，请检查腕部 Type-C 接口连接。</div>
+          </div>
+        </div>
+        <div class="cam-hint">
+          <span>夹爪第一视角（640×480 实时监控抓取对准与持物状态）</span>
+          <span id="wristFpsText">Wrist: -- fps</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Column: Top-Down Map + Detected Objects -->
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <span>俯视工作区映射 (异侧相机视角：Franka 在上，相机在下)</span>
+          <span id="tcpText" style="font-weight:500;color:var(--muted);font-size:12px;">TCP: --</span>
+        </div>
+        <div class="card-bd">
+          <div class="svg-wrap">
+            <svg id="topMap" viewBox="0 0 640 240"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>检出物体清单 (SoM #1, #2, ...)</span>
+          <span id="objCount" style="font-size:12px;color:var(--muted);">0 objects</span>
+        </div>
+        <div class="card-bd">
+          <div id="objList" class="obj-list">
+            <div style="color:var(--muted);font-size:12px;">等待 VA 感知帧...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Controls -->
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <span>LA 模式与 RA 抓取参数控制</span>
+          <span id="somLiveStatus" style="font-size:12px;color:var(--accent);font-weight:500;"></span>
+        </div>
+        <div class="card-bd">
+          <div class="mode-tabs">
+            <div id="tabAuto" class="mode-tab active" onclick="setMode('auto')">Auto 自动清桌</div>
+            <div id="tabText" class="mode-tab" onclick="setMode('text')">Text 开放词汇</div>
+            <div id="tabSom" class="mode-tab" onclick="setMode('som')">SoM 点击抓取</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field full" id="targetField" style="display:none;">
+              <label>目标短语 (--target，例如 orange cup / bottle / cup,block)</label>
+              <input id="inTarget" type="text" placeholder="orange cup" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>落点 Base X (m，桌面 0.25~0.80)</label>
+              <input id="inPlaceX" type="number" step="0.01" value="0.44" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>落点 Base Y (m，左+ 右-，侧边篮框约 -0.45)</label>
+              <input id="inPlaceY" type="number" step="0.01" value="-0.45" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>投放高度 Place Z (m，高于桌面，篮口约 0.25)</label>
+              <input id="inPlaceZ" type="number" step="0.005" value="0.25" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>最大抓取次数 Max Picks</label>
+              <input id="inMaxPicks" type="number" step="1" min="1" max="30" value="3" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>速度缩放 Time Scale (真机 &ge; 3.0，越小越快)</label>
+              <input id="inTimeScale" type="number" step="0.2" min="3.0" max="10.0" value="3.2" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>最大夹持宽 Max Body Grasp (m，&le; 0.078)</label>
+              <input id="inMaxBody" type="number" step="0.002" min="0.03" max="0.078" value="0.064" onchange="pushConfig()" />
+            </div>
+            <div class="field">
+              <label>YOLO 置信度阈值 Conf</label>
+              <input id="inConf" type="number" step="0.05" min="0.05" max="0.85" value="0.20" onchange="pushConfig()" />
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <label style="display:flex;align-items:center;gap:6px;color:var(--text);font-size:12px;cursor:pointer;margin-bottom:6px;">
+                <input id="inVideo" type="checkbox" checked onchange="pushConfig()" /> 30FPS 录制头+腕两段 RGB 视频
+              </label>
+            </div>
+            <div class="field full" style="background:#0f2433;border:1px solid #1e4b68;border-radius:6px;padding:7px 10px;">
+              <label style="display:flex;align-items:center;gap:8px;color:#e0f2fe;font-size:12.5px;font-weight:600;cursor:pointer;margin:0;">
+                <input id="inContinuous" type="checkbox" checked onchange="pushConfig()" />
+                <span>持续守候抓取模式（放一个抓一个入篮，带手部/移动安全暂停，按页面「停止任务」才停）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnScan" onclick="scanNow()">刷新感知 (Scan)</button>
+            <button id="btnRecBar" style="background:#b91c1c;border-color:#f87171;color:#fff;" onclick="toggleRecord()">&#9679; 录制 30FPS: 开</button>
+            <button id="btnShadow" class="primary" onclick="startRun('shadow')">运行 Shadow 预演</button>
+            <button id="btnRecover" onclick="recoverAndHome()" title="清除 Reflex 错误并缓慢回到 Ready 位姿">恢复并回 Ready</button>
+          </div>
+
+          <div id="activeRunBar" class="btn-row" style="display:none;padding:8px;background:#2a1f0d;border-radius:6px;border:1px solid var(--amber);">
+            <button style="background:#d97706;border-color:#f59e0b;color:#fff;font-weight:700;flex:1;" onclick="triggerGracefulStop()">停止抓取任务（完成当前件并回 Ready）</button>
+          </div>
+
+          <div id="activeSomBar" class="btn-row" style="display:none;padding:8px;background:#102a3c;border-radius:6px;border:1px solid var(--accent);">
+            <button class="green" onclick="sendSelect('auto')">Auto 抓下一个</button>
+            <button onclick="sendSelect('refresh')">刷新画面</button>
+            <button class="danger" onclick="sendSelect('quit')">结束并回 Home</button>
+          </div>
+
+          <div class="real-box">
+            <label>
+              <input id="chkRealConfirm" type="checkbox" onchange="updateRealBtn()" />
+              <span>我已在急停按钮 (User Stop) 旁，确认桌面无障碍且 FCI 正常，允许 Franka 真机运动</span>
+            </label>
+            <button id="btnReal" class="danger" style="width:100%;" disabled onclick="startRun('real')">
+              启动 Franka 真机执行 (REAL)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Drawer: Console / Summary & Videos -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="tabs">
+        <button id="tBtnLogs" class="tab-btn active" onclick="switchBottomTab('logs')">实时日志与运行汇总</button>
+        <button id="tBtnVideos" class="tab-btn" onclick="switchBottomTab('videos')">录制回放视频</button>
+      </div>
+    </div>
+    <div class="card-bd">
+      <div id="paneLogs">
+        <div id="lastSummary" class="sum-strip" style="display:none;"></div>
+        <pre id="console">正在连接 Ultra-LaViRA 控制服务...</pre>
+      </div>
+      <div id="paneVideos" style="display:none;">
+        <div id="videoGrid" class="video-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const COLOR_HEX = {
+  pink: '#f472b6', orange: '#fb923c', green: '#4ade80', yellow: '#facc15',
+  blue: '#60a5fa', red: '#f87171', purple: '#c084fc', white: '#e5e7eb',
+  black: '#4b5563', grey: '#9ca3af', unknown: '#38bdf8'
+};
+
+let state = null;
+let curMode = 'auto';
+let dropPickMode = false;
+let inputsDirty = false;
+let lastVideoNames = '';
+
+function toast(msg, ms = 3200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, ms);
+}
+
+async function api(path, body = null) {
+  const opts = body === null
+    ? { method: 'GET' }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  return await r.json();
+}
+
+function setMode(m) {
+  curMode = m;
+  ['auto', 'text', 'som'].forEach(k => {
+    document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === m);
+  });
+  document.getElementById('targetField').style.display = m === 'text' ? 'block' : 'none';
+  pushConfig();
+}
+
+function collectCfg() {
+  return {
+    task_mode: curMode,
+    target: document.getElementById('inTarget').value,
+    place_x: parseFloat(document.getElementById('inPlaceX').value),
+    place_y: parseFloat(document.getElementById('inPlaceY').value),
+    place_z: parseFloat(document.getElementById('inPlaceZ').value),
+    max_picks: parseInt(document.getElementById('inMaxPicks').value, 10),
+    continuous: document.getElementById('inContinuous').checked,
+    time_scale: parseFloat(document.getElementById('inTimeScale').value),
+    max_body_grasp: parseFloat(document.getElementById('inMaxBody').value),
+    conf: parseFloat(document.getElementById('inConf').value),
+    video: document.getElementById('inVideo').checked,
+  };
+}
+
+async function pushConfig() {
+  inputsDirty = false;
+  const r = await api('/api/config', collectCfg());
+  if (!r.ok) toast('参数更新失败: ' + (r.error || ''));
+}
+
+async function scanNow() {
+  toast('正在刷新本地 VA 感知...');
+  const r = await api('/api/scan', collectCfg());
+  if (r.ok) {
+    refreshFrame();
+    pollStatus();
+    if (r.timing_ms) toast(`感知完成：${r.n_objs} 个物体，耗时 ${r.timing_ms.total_ms} ms`);
+  }
+}
+
+function toggleDropMode() {
+  dropPickMode = !dropPickMode;
+  document.getElementById('btnDropMode').classList.toggle('active-toggle', dropPickMode);
+  document.getElementById('camImg').classList.toggle('drop-mode', dropPickMode);
+  document.getElementById('camHintText').textContent = dropPickMode
+    ? '【点选落点模式已开启】请点击画面中桌面目标落点位置...'
+    : '提示：直接点击画面中物体框可选中编号；开启「点选落点」后点击桌面即可标定投放坐标。';
+}
+
+async function onCamClick(ev) {
+  const img = ev.currentTarget;
+  const rect = img.getBoundingClientRect();
+  const nw = img.naturalWidth || 1280;
+  const nh = img.naturalHeight || 720;
+  const u = (ev.clientX - rect.left) / rect.width * nw;
+  const v = (ev.clientY - rect.top) / rect.height * nh;
+
+  if (dropPickMode) {
+    const r = await api('/api/set_drop_uv', { u, v });
+    toggleDropMode();
+    if (r.ok) {
+      document.getElementById('inPlaceX').value = r.place_base[0].toFixed(3);
+      document.getElementById('inPlaceY').value = r.place_base[1].toFixed(3);
+      toast(`落点已更新为 Base (${r.place_base[0].toFixed(3)}, ${r.place_base[1].toFixed(3)}) m`);
+      refreshFrame();
+      pollStatus();
+    } else {
+      toast('落点标定失败: ' + (r.error || ''));
+    }
+    return;
+  }
+
+  // Hit-test object boxes (0..1000 normalized)
+  const ux = u / nw * 1000.0;
+  const vy = v / nh * 1000.0;
+  const objs = (state && state.objs) || [];
+  let hit = null;
+  for (const o of objs) {
+    const b = o.box;
+    if (b && ux >= b[0] && ux <= b[2] && vy >= b[1] && vy <= b[3]) {
+      hit = o;
+      break;
+    }
+  }
+  if (!hit) return;
+  if (state && state.run && state.run.running && state.run.task_mode === 'som') {
+    await sendSelect(String(hit.mark));
+  } else {
+    toast(`已点击 #${hit.mark} ${hit.name} (${hit.graspable ? hit.grasp_mode : (hit.skip_reason || '不可抓')}) — 切换到 SoM 模式并启动运行即可点击抓取`);
+  }
+}
+
+async function sendSelect(val) {
+  const r = await api('/api/select', { mark: String(val) });
+  if (r.ok) {
+    toast(`已发送 SoM 指令: ${val}`);
+    pollStatus();
+  } else {
+    toast('发送失败: ' + (r.error || ''));
+  }
+}
+
+function updateRealBtn() {
+  const running = !!(state && state.run && state.run.running);
+  const fciOk = !!(state && state.hw && state.hw.fci_connected && !state.hw.has_errors);
+  const checked = document.getElementById('chkRealConfirm').checked;
+  document.getElementById('btnReal').disabled = running || !checked || !fciOk;
+}
+
+async function startRun(mode) {
+  const cfg = collectCfg();
+  if (mode === 'real') {
+    const ok = confirm(
+      `确认启动 Franka 真机执行？\n\n` +
+      `模式: ${cfg.task_mode}${cfg.task_mode === 'text' ? ' (' + cfg.target + ')' : ''}\n` +
+      `落点 Base XY: (${cfg.place_x}, ${cfg.place_y}), Place Z: +${cfg.place_z} m\n` +
+      `Time Scale: ${cfg.time_scale} | Max Picks: ${cfg.max_picks}\n\n` +
+      `请确保手在急停按钮旁！`
+    );
+    if (!ok) return;
+  }
+  const payload = Object.assign({}, cfg, { mode, confirm_real: mode === 'real' });
+  const r = await api('/api/run', payload);
+  if (r.ok) {
+    toast(`已启动 ${mode.toUpperCase()} (${cfg.task_mode})`);
+    pollStatus();
+  } else {
+    toast('启动失败: ' + (r.error || ''));
+  }
+}
+
+async function recoverAndHome() {
+  if (!confirm('确认清除机械臂错误 (recover) 并缓慢抬升回到 Ready 位姿？')) return;
+  toast('正在恢复 Franka 错误并缓慢回到 Ready 位姿...');
+  const r = await api('/api/recover', {});
+  if (r.ok) {
+    toast('机械臂已恢复并回到 Ready 待命位姿');
+  } else {
+    toast('恢复失败: ' + (r.error || ''));
+  }
+  pollStatus();
+}
+
+async function triggerGracefulStop() {
+  await api('/api/graceful_stop', {});
+  toast('已发送停止任务信号 (/tmp/ultra_lavira_stop)：完成当前动作后将平稳回到 Ready 并结束');
+  pollStatus();
+}
+
+async function triggerEstop() {
+  await api('/api/stop', {});
+  toast('已触发急停 STOP (/tmp/franka_stop + SIGINT)');
+  pollStatus();
+}
+
+function switchBottomTab(which) {
+  document.getElementById('paneLogs').style.display = which === 'logs' ? 'block' : 'none';
+  document.getElementById('paneVideos').style.display = which === 'videos' ? 'block' : 'none';
+  document.getElementById('tBtnLogs').classList.toggle('active', which === 'logs');
+  document.getElementById('tBtnVideos').classList.toggle('active', which === 'videos');
+}
+
+function renderTopMap(st) {
+  const svg = document.getElementById('topMap');
+  const W = 640, H = 240;
+  const toPx = (xb, yb) => [
+    36 + (yb - (-0.60)) / 1.12 * (W - 72),
+    26 + (xb - (-0.10)) / 1.06 * (H - 46),
+  ];
+  const wb = st.workspace_base || { x: [0.25, 0.80], y: [-0.45, 0.45] };
+  const [wx1, wy1] = toPx(wb.x[0], wb.y[0]);
+  const [wx2, wy2] = toPx(wb.x[1], wb.y[1]);
+  const [fx, fy] = toPx(0, 0);
+  const cam = st.cam_base_xy || [0.90, -0.05];
+  const [cx, cy] = toPx(cam[0], cam[1]);
+  const [dx, dy] = toPx(st.cfg.place_x, st.cfg.place_y);
+  const tcp = (st.hw && st.hw.tcp_base) || [0.307, 0.0, 0.487];
+  const [tx, ty] = toPx(tcp[0], tcp[1]);
+
+  let out = '';
+  for (const gx of [0.0, 0.2, 0.4, 0.6, 0.8]) {
+    const [x1, y1] = toPx(gx, -0.50), [x2, y2] = toPx(gx, 0.50);
+    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#232b36" stroke-width="1"/>`;
+  }
+  for (const gy of [-0.4, -0.2, 0.0, 0.2, 0.4]) {
+    const [x1, y1] = toPx(-0.08, gy), [x2, y2] = toPx(0.88, gy);
+    out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#232b36" stroke-width="1"/>`;
+  }
+  out += `<line x1="${cx}" y1="${cy}" x2="${wx1}" y2="${wy1}" stroke="#263849" stroke-dasharray="4 3"/>`;
+  out += `<line x1="${cx}" y1="${cy}" x2="${wx2}" y2="${wy1}" stroke="#263849" stroke-dasharray="4 3"/>`;
+  out += `<rect x="${wx1}" y="${wy1}" width="${wx2 - wx1}" height="${wy2 - wy1}" fill="none" stroke="#475569" stroke-width="1.2"/>`;
+
+  out += `<circle cx="${dx}" cy="${dy}" r="20" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-dasharray="4 2"/>`;
+  out += `<circle cx="${dx}" cy="${dy}" r="3.5" fill="#38bdf8"/>`;
+  out += `<text x="${dx - 16}" y="${dy - 24}" fill="#7dd3fc" font-size="11" font-weight="700">DROP</text>`;
+
+  for (const o of (st.objs || [])) {
+    if (!o.base_xy) continue;
+    const [ox, oy] = toPx(o.base_xy[0], o.base_xy[1]);
+    const col = COLOR_HEX[o.color] || '#38bdf8';
+    const stroke = o.graspable ? '#ffffff' : '#64748b';
+    out += `<circle cx="${ox}" cy="${oy}" r="10" fill="${col}" fill-opacity="${o.graspable ? 0.9 : 0.35}" stroke="${stroke}" stroke-width="1.5"/>`;
+    out += `<text x="${ox}" y="${oy + 4}" text-anchor="middle" fill="#0b0f14" font-size="10" font-weight="800">#${o.mark}</text>`;
+  }
+
+  out += `<line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
+  out += `<circle cx="${fx}" cy="${fy}" r="11" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>`;
+  out += `<text x="${fx + 16}" y="${fy + 4}" fill="#cbd5e1" font-size="11" font-weight="700">FRANKA</text>`;
+  out += `<circle cx="${tx}" cy="${ty}" r="5" fill="#4ade80" stroke="#0b0f14" stroke-width="1.5"/>`;
+
+  out += `<polygon points="${cx},${cy - 8} ${cx - 8},${cy + 6} ${cx + 8},${cy + 6}" fill="#38bdf8"/>`;
+  out += `<text x="${cx + 12}" y="${cy + 4}" fill="#7dd3fc" font-size="11" font-weight="700">HEAD CAM (opposite)</text>`;
+
+  svg.innerHTML = out;
+}
+
+function renderObjects(st) {
+  const objs = st.objs || [];
+  const runningSom = !!(st.run && st.run.running && st.run.task_mode === 'som');
+  document.getElementById('objCount').textContent = `${objs.filter(o => o.graspable).length}/${objs.length} graspable`;
+  const list = document.getElementById('objList');
+  if (!objs.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:12px;">当前桌面未检出目标物体</div>';
+    return;
+  }
+  const selMark = st.som_live ? st.som_live.selected_mark : null;
+  list.innerHTML = objs.map(o => {
+    const col = COLOR_HEX[o.color] || '#38bdf8';
+    const mode = o.graspable ? (o.grasp_mode || 'body') : (o.skip_reason || 'ungraspable');
+    const bcls = o.graspable
+      ? (mode === 'local' ? 'local' : (mode === 'rim' ? 'rim' : 'body'))
+      : 'no';
+    const sz = (o.size_mm || []).join('×');
+    const bxy = o.base_xy ? `Base (${o.base_xy[0].toFixed(2)}, ${o.base_xy[1].toFixed(2)})` : '';
+    const pickBtn = runningSom
+      ? `<button class="green" ${o.graspable ? '' : 'disabled'} onclick="sendSelect('${o.mark}')">抓取 #${o.mark}</button>`
+      : `<span style="font-size:11px;color:var(--muted);">#${o.mark}</span>`;
+    return `<div class="obj-item ${selMark === o.mark ? 'sel' : ''}">
+      <div class="obj-left">
+        <span class="swatch" style="background:${col}"></span>
+        <div>
+          <div><strong>#${o.mark} ${o.name}</strong><span class="badge ${bcls}">${mode}</span></div>
+          <div class="obj-meta">${sz} mm ${bxy ? ' · ' + bxy : ''}</div>
+        </div>
+      </div>
+      ${pickBtn}
+    </div>`;
+  }).join('');
+}
+
+async function toggleRecord() {
+  const r = await api('/api/record_toggle', {});
+  if (r.ok) {
+    if (r.running) {
+      toast(r.recording ? '已开始 30FPS 实时录制（头相机 + 腕部相机）' : '已停止录制，正在保存 30FPS 双视角 MP4...');
+    } else {
+      toast(r.recording ? '30FPS 双视角自动录制已开启（启动任务即录）' : '30FPS 双视角自动录制已关闭');
+    }
+    pollStatus();
+  } else {
+    toast('录制切换失败: ' + (r.error || ''));
+  }
+}
+
+function renderVideos(vids) {
+  const names = vids.map(v => v.name + ':' + v.size_mb).join(',');
+  if (names === lastVideoNames) return;
+  lastVideoNames = names;
+  const grid = document.getElementById('videoGrid');
+  if (!vids.length) {
+    grid.innerHTML = '<div style="color:var(--muted);">暂无视频。默认已开启 30FPS 头+腕双视角录制，运行结束后自动出现在此处。</div>';
+    return;
+  }
+  grid.innerHTML = vids.map(v => `
+    <div class="video-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;">${v.name}</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="${v.url}" download="${v.name}" style="color:#7dd3fc;text-decoration:none;font-size:12px;font-weight:700;">下载 (${v.size_mb} MB)</a>
+        </div>
+      </div>
+      <video controls preload="metadata" src="${v.url}"></video>
+    </div>
+  `).join('');
+}
+
+let headFeedMode = 'live';
+let headFrames = 0;
+let wristFrames = 0;
+let lastFpsT = performance.now();
+
+function toggleHeadFeed() {
+  headFeedMode = headFeedMode === 'live' ? 'som' : 'live';
+  const btn = document.getElementById('btnHeadFeed');
+  if (headFeedMode === 'live') {
+    btn.textContent = '实时 RGB (切换 SoM)';
+    btn.classList.add('active-toggle');
+  } else {
+    btn.textContent = 'SoM 感知 (切换实时)';
+    btn.classList.remove('active-toggle');
+  }
+}
+
+function startStreamLoop(imgId, urlFn, onOk, onErr, delayMsFn) {
+  let busy = false;
+  function step() {
+    if (busy) return;
+    busy = true;
+    const loader = new Image();
+    loader.onload = () => {
+      const el = document.getElementById(imgId);
+      if (el && loader.naturalWidth > 0) {
+        el.src = loader.src;
+        if (onOk) onOk();
+      } else if (onErr) {
+        onErr();
+      }
+      busy = false;
+      setTimeout(step, delayMsFn ? delayMsFn() : 90);
+    };
+    loader.onerror = () => {
+      if (onErr) onErr();
+      busy = false;
+      setTimeout(step, 450);
+    };
+    loader.src = urlFn() + '?t=' + Date.now();
+  }
+  step();
+}
+
+function refreshFrame() {
+  if (headFeedMode === 'som') {
+    document.getElementById('camImg').src = '/api/frame.jpg?t=' + Date.now();
+  }
+}
+
+setInterval(() => {
+  const now = performance.now();
+  const dt = Math.max(0.2, (now - lastFpsT) / 1000.0);
+  const hFps = (headFrames / dt).toFixed(1);
+  const wFps = (wristFrames / dt).toFixed(1);
+  headFrames = 0;
+  wristFrames = 0;
+  lastFpsT = now;
+  const wf = document.getElementById('wristFpsText');
+  if (wf) wf.textContent = `Head: ${hFps} fps | Wrist: ${wFps} fps`;
+}, 1500);
+
+async function pollStatus() {
+  try {
+    const st = await api('/api/status');
+    state = st;
+    const hw = st.hw || {};
+    const fciEl = document.getElementById('pFci');
+    fciEl.textContent = `FCI: ${hw.fci_mode || 'unknown'}`;
+    fciEl.title = hw.errors || '';
+    fciEl.className = 'pill ' + (hw.fci_connected && !hw.has_errors ? 'ok' : 'err');
+
+    const gripEl = document.getElementById('pGrip');
+    gripEl.textContent = `Gripper: ${hw.gripper_mm != null ? hw.gripper_mm.toFixed(1) + ' mm' : '--'}`;
+    gripEl.className = 'pill ' + (hw.gripper_mm != null ? 'ok' : 'warn');
+
+    const d405El = document.getElementById('pD405');
+    d405El.textContent = hw.wrist_d405_usb ? 'D405: ON' : 'D405: 离线/USB松动';
+    d405El.className = 'pill ' + (hw.wrist_d405_usb ? 'ok' : 'warn');
+
+    const gpuEl = document.getElementById('pGpu');
+    gpuEl.textContent = `GPU: cuRobo=${hw.curobo ? 'ON' : 'OFF'} SAM=${hw.sam ? 'ON' : 'OFF'} YOLO=${hw.yolo ? 'ON' : 'OFF'}`;
+    gpuEl.className = 'pill ' + (hw.curobo && hw.sam && hw.yolo ? 'ok' : 'warn');
+
+    const rtEl = document.getElementById('pRt');
+    rtEl.textContent = `RT: ${hw.kernel || '?'} | ${hw.governor || '?'}`;
+    rtEl.className = 'pill ' + (hw.governor === 'performance' ? 'ok' : 'warn');
+
+    const running = !!(st.run && st.run.running);
+    const recOn = running ? !!(st.run && st.run.recording) : !!(st.cfg && st.cfg.video);
+    const btnRecTop = document.getElementById('btnRecTop');
+    const btnRecBar = document.getElementById('btnRecBar');
+    if (running) {
+      btnRecTop.textContent = recOn ? '■ 停止录制 30FPS (保存双视角)' : '● 开始录制 30FPS (头+腕)';
+      btnRecBar.textContent = recOn ? '■ 停止录制 30FPS' : '● 开始录制 30FPS';
+    } else {
+      btnRecTop.textContent = recOn ? '● 录制 30FPS (头+腕): 开' : '○ 录制 30FPS (头+腕): 关';
+      btnRecBar.textContent = recOn ? '● 录制 30FPS: 开' : '○ 录制 30FPS: 关';
+    }
+    const recBg = recOn ? '#b91c1c' : '#283240';
+    const recBd = recOn ? '#f87171' : '#4b5a70';
+    btnRecTop.style.background = recBg; btnRecTop.style.borderColor = recBd;
+    btnRecBar.style.background = recBg; btnRecBar.style.borderColor = recBd;
+
+    const rb = document.getElementById('runStateBadge');
+    rb.textContent = running ? `RUNNING ${st.run.mode.toUpperCase()} (${st.run.task_mode})` : 'IDLE PREVIEW';
+    rb.className = 'pill ' + (running ? (st.run.mode === 'real' ? 'err' : 'warn') : 'ok');
+
+    document.getElementById('btnShadow').disabled = running;
+    document.getElementById('btnScan').disabled = running;
+    document.getElementById('activeRunBar').style.display = running ? 'flex' : 'none';
+    document.getElementById('btnGracefulTop').style.display = running ? 'inline-block' : 'none';
+    document.getElementById('activeSomBar').style.display = (running && st.run.task_mode === 'som') ? 'flex' : 'none';
+    document.getElementById('somLiveStatus').textContent = (st.som_live && st.som_live.status) ? st.som_live.status : '';
+    updateRealBtn();
+
+    if (st.timing_ms && st.timing_ms.total_ms != null) {
+      document.getElementById('timingText').textContent =
+        `VA: ${st.timing_ms.total_ms} ms (YOLO ${st.timing_ms.yolo_ms} + SAM ${st.timing_ms.sam_ms}) | 0 LLM`;
+    }
+    if (hw.tcp_base) {
+      document.getElementById('tcpText').textContent =
+        `TCP Base: (${hw.tcp_base[0].toFixed(3)}, ${hw.tcp_base[1].toFixed(3)}, ${hw.tcp_base[2].toFixed(3)}) m`;
+    }
+
+    if (!window._cfgSynced && st.cfg) {
+      window._cfgSynced = true;
+      curMode = st.cfg.task_mode;
+      ['auto', 'text', 'som'].forEach(k => {
+        document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === curMode);
+      });
+      document.getElementById('targetField').style.display = curMode === 'text' ? 'block' : 'none';
+      document.getElementById('inTarget').value = st.cfg.target || '';
+      document.getElementById('inPlaceX').value = st.cfg.place_x;
+      document.getElementById('inPlaceY').value = st.cfg.place_y;
+      document.getElementById('inPlaceZ').value = st.cfg.place_z;
+      document.getElementById('inMaxPicks').value = st.cfg.max_picks;
+      document.getElementById('inContinuous').checked = !!st.cfg.continuous;
+      document.getElementById('inTimeScale').value = st.cfg.time_scale;
+      document.getElementById('inMaxBody').value = st.cfg.max_body_grasp;
+      document.getElementById('inConf').value = st.cfg.conf;
+      document.getElementById('inVideo').checked = !!st.cfg.video;
+    }
+
+    renderObjects(st);
+    renderTopMap(st);
+    renderVideos(st.videos || []);
+
+    const con = document.getElementById('console');
+    const atBottom = (con.scrollHeight - con.scrollTop - con.clientHeight) < 35;
+    con.textContent = (st.logs && st.logs.length) ? st.logs.join('\n') : '就绪：等待运行 Shadow 预演或真机抓取。';
+    if (atBottom) con.scrollTop = con.scrollHeight;
+
+    const sumEl = document.getElementById('lastSummary');
+    if (st.last_summary) {
+      const s = st.last_summary;
+      const ok = s.status === 'done' && !s.agent_error && s.rejects === 0;
+      const bc = s.min_body_clear != null ? (s.min_body_clear * 1000).toFixed(1) + ' mm' : '--';
+      sumEl.style.display = 'flex';
+      sumEl.innerHTML = `
+        <div><strong>上次运行 (${s.mode}/${s.task_mode}):</strong>
+          <span class="badge ${ok ? 'body' : 'no'}">${s.status}</span>
+          picks=${s.picks}, places=${s.places_done}, actions=${s.actions},
+          min_body_clear=${bc}, clips=${s.clips}, rejects=${s.rejects}
+        </div>
+      `;
+    }
+  } catch (e) {
+    // ignore transient poll errors
+  }
+}
+
+setInterval(pollStatus, 800);
+pollStatus();
+startStreamLoop(
+  'camImg',
+  () => (headFeedMode === 'live' ? '/api/head_live.jpg' : '/api/frame.jpg'),
+  () => { headFrames++; },
+  null,
+  () => (headFeedMode === 'live' ? 85 : 350)
+);
+startStreamLoop(
+  'wristImg',
+  () => '/api/wrist.jpg',
+  () => {
+    wristFrames++;
+    const em = document.getElementById('wristEmpty');
+    if (em) em.style.display = 'none';
+    const b = document.getElementById('wristLiveBadge');
+    if (b) { b.textContent = 'LIVE 实时'; b.className = 'pill ok'; }
+  },
+  () => {
+    const em = document.getElementById('wristEmpty');
+    if (em) em.style.display = 'flex';
+    const b = document.getElementById('wristLiveBadge');
+    if (b) { b.textContent = '离线 / 等待中'; b.className = 'pill warn'; }
+  },
+  () => 85
+);
+</script>
+</body>
+</html>

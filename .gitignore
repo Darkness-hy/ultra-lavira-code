@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+.curobo_env/
+
+# Private site calibration & secrets (keep *.example.* templates tracked)
+config/franka_cell.json
+config/T_base_cam.txt
+config/wrist_handeye.json
+.env
+.env.*
+
+# Model weights, logs, and recorded media
+weights/
+logs/
+*.mp4
+*.avi
+*.pt
+*.pth
+*.onnx
+*.ts
+*.log
+*.pid
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

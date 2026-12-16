@@ -1,0 +1,12 @@
+# Robot / shadow runtime dependencies (Python 3.8-3.10)
+numpy>=1.21,<2.0
+scipy>=1.7
+opencv-python>=4.5
+Pillow>=9.0
+PyYAML>=5.3
+
+# RealSense D435i / D405 hardware capture (optional for pure offline --npz shadow tests)
+pyrealsense2>=2.54
+
+# Franka Panda FCI control (bundles libfranka 0.9.2; install only on real Franka control host)
+# franky-control==1.1.3
