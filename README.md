@@ -4,9 +4,24 @@
 
 **Branches:** [`main`](https://github.com/Darkness-hy/ultra-lavira-code/tree/main) · [`day01-franka-pnp`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp) (Franka Panda tabletop) · [`day02-piper-pour`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour) (AgileX PiPER bimanual pouring)
 
-<p align="center">
-  <img src="assets/demo.gif" alt="Ultra-LaViRA Tabletop Manipulation Demo" width="760">
-</p>
+<div align="center">
+<table>
+  <tr>
+    <td align="center" valign="bottom">
+      <a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp">
+        <img src="assets/demo.gif" alt="Ultra-LaViRA Franka Panda Tabletop Demo" height="350">
+      </a><br>
+      <sub><b>Franka Panda · Tabletop Manipulation</b> (<a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp"><code>day01-franka-pnp</code></a>)</sub>
+    </td>
+    <td align="center" valign="bottom">
+      <a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour">
+        <img src="https://raw.githubusercontent.com/Darkness-hy/ultra-lavira-code/day02-piper-pour/assets/demo.gif" alt="Ultra-LaViRA AgileX PiPER Bimanual Pouring Demo" height="350">
+      </a><br>
+      <sub><b>AgileX PiPER · Bimanual Pouring &amp; Handover</b> (<a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour"><code>day02-piper-pour</code></a>)</sub>
+    </td>
+  </tr>
+</table>
+</div>
 
 This repository releases the standalone **Franka Panda** tabletop manipulation stack for **Ultra-LaViRA**, featuring zero-training **Code Policy** execution ready to pair directly with real-time agents.
 
