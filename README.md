@@ -2,6 +2,8 @@
 
 > Real-robot manipulation built on the **LaViRA pipeline (`LA → VA → RA`) + Code Policy + RSI (Recursive Self-Improvement)**.
 
+**Branches:** [`main`](https://github.com/Darkness-hy/ultra-lavira-code/tree/main) · [`day01-franka-pnp`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp) (Franka Panda tabletop) · [`day02-piper-pour`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour) (AgileX PiPER bimanual pouring)
+
 <p align="center">
   <img src="assets/demo.gif" alt="Ultra-LaViRA Tabletop Manipulation Demo" width="760">
 </p>
