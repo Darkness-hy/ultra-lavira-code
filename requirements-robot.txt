@@ -1,0 +1,11 @@
+# Core CPU runtime & offline planning / verification dependencies (Python >= 3.9)
+numpy>=1.21
+scipy>=1.7
+opencv-python>=4.5
+PyYAML>=5.3
+
+# Real dual-PiPER hardware drivers (install on the Linux robot control host)
+# piper_sdk>=0.6       # AgileX PiPER SocketCAN control
+# pyserial>=3.5        # AgileX Pika Gripper USB-serial (460800 8N1)
+# pyrealsense2>=2.54   # Built-in Intel RealSense D405 wrist cameras
+# pyorbbecsdk>=1.3     # Orbbec Gemini 336L head RGB-D camera

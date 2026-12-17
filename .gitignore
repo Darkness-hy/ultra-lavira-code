@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+.curobo_env/
+
+# Private site calibration & secrets (keep config/*.example.json tracked)
+config/cell.json
+.env
+.env.*
+
+# Optional upstream STL meshes fetched separately (see assets/README.md)
+ultra_lavira_piper/assets/piper_pika/meshes/
+
+# Logs, run outputs, and recorded media (keep assets/demo.gif tracked)
+logs/
+logs_bringup/
+*.mp4
+*.avi
+*.log
+*.pid
+held_state.json*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

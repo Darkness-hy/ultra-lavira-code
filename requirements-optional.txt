@@ -1,0 +1,8 @@
+# Optional handover LA visual release watcher (--release-mode la; uses legacy mp.solutions)
+# Also export DEEPSEEK_API_KEY=<your-key> (or use --release-mode confirm for offline release).
+mediapipe>=0.10,<0.10.30
+
+# Optional GPU batched IK acceleration (--ik gpu; CPU DLS + CPU safety verdict require neither)
+# Install PyTorch matching your CUDA toolkit, plus nvidia-curobo and the 7 MIT STL meshes
+# documented in assets/README.md.
+# torch>=2.0

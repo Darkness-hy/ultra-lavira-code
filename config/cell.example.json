@@ -1,0 +1,212 @@
+{
+ "_doc": "Real dual-PiPER cell calibration template (copy to config/cell.json and fill in; values below are placeholders / drawing defaults). Hardware: standard Piper x2 (not v100) + AgileX Pika Gripper (built-in RealSense D405 wrist depth + fisheye), head Orbbec Gemini 336L mounted like the sim cam_head, optional CUDA GPU for batched cuRobo IK. World frame convention: table top z = table_z, left base at (-0.3,-0.45), right at (+0.3,-0.45), both base +x -> world +y. Joint convention: q_policy = sign * (q_sdk_rad - offset), verified joint-by-joint in stage 8b.",
+ "can": {
+  "left": "can_left",
+  "right": "can_right",
+  "_doc": "udev /etc/udev/rules.d/80-piper-can.rules names the candleLight adapters by serial (left <LEFT_CAN_SERIAL>, right <RIGHT_CAN_SERIAL>) and brings them up at 1 Mbps; verify left/right mapping before enabling motors"
+ },
+ "joint_sign": {
+  "left": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "right": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "joint_offset_rad": {
+  "left": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "right": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "bases": {
+  "left": [
+   -0.3,
+   -0.45,
+   0.776
+  ],
+  "right": [
+   0.3,
+   -0.45,
+   0.776
+  ]
+ },
+ "base_yaw_deg": {
+  "left": 90.0,
+  "right": 90.0
+ },
+ "table_z": 0.766,
+ "tcp_offset": null,
+ "fingertip_past_tcp": null,
+ "cameras": {
+  "cam_head": {
+   "model": "orbbec_gemini_336l",
+   "serial": "<CAMERA_SERIAL>",
+   "stream": [
+    1280,
+    800,
+    30
+   ],
+   "_note": "Orbbec Gemini 336L on the table side like the sim cam_head (head view). Default 1280x800, 640x400 also fine. color FOV 94x68, depth 90x65, 0.17-20 m; D2C aligned; real_env.SimIntrinsics resamples every frame to the sim K (fx 288.1 @ 640x480) so the frozen VA pixel thresholds keep their meaning - the extra resolution improves sub-pixel accuracy / depth before resampling and the full-res frame is what calib uses.",
+   "K_override": null,
+   "dist_override": null
+  },
+  "cam_left_wrist": {
+   "model": "realsense_d405 (built into the Pika Gripper)",
+   "serial": "<CAMERA_SERIAL>",
+   "stream": [
+    1280,
+    720,
+    30
+   ],
+   "_note": "D405 built into the Pika. 1280x720 (~87 x 58 deg, widest view) for calibration AND runtime (hand-eye is resolution-independent, same optical centre); real_env.SimIntrinsics resamples to the sim K (fx 397 @ 640x480). Best range 7-50 cm.",
+   "K_override": null,
+   "dist_override": null
+  },
+  "cam_right_wrist": {
+   "model": "realsense_d405 (built into the Pika Gripper)",
+   "serial": "<CAMERA_SERIAL>",
+   "stream": [
+    1280,
+    720,
+    30
+   ],
+   "K_override": null,
+   "dist_override": null
+  },
+  "fisheye": {
+   "model": "DECXIN fisheye (Pika built-in monocular)",
+   "_note": "122 mm behind the tip, 73.5 mm above the finger plane. NOT used: the frozen harness / VA only take cam_head + cam_{arm}_wrist (D405)."
+  },
+  "_override_doc": "K_override / dist_override: written by check_intrinsics.py --write only if the factory values fail; must match the 'stream' resolution; null = factory"
+ },
+ "head_T_cam2world_cv": null,
+ "time_scale": 4.0,
+ "_head_sim_reference_usd": [
+  [
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0.86602534,
+   -0.50000011,
+   -0.41
+  ],
+  [
+   0,
+   0.50000011,
+   0.86602534,
+   1.308
+  ],
+  [
+   0,
+   0,
+   0,
+   1
+  ]
+ ],
+ "_head_note": "sim cam_head extrinsic (USD convention, camera->world) for reference only; head_T_cam2world_cv must be the OpenCV-convention eye-to-hand calibration (real_env converts to USD)",
+ "robot": {
+  "arm": {
+   "model": "agilex_piper_standard",
+   "speed_pct": 10,
+   "_doc": "speed_pct: Piper MotionCtrl_2 speed % for every scripted / policy motion (open_arms, make_real_env)"
+  },
+  "gripper": "agilex_pika_gripper",
+  "backend_spec": "piper_riser01 (real cell: bases ~1 cm above the table)"
+ },
+ "_bases_note": "z = table_z + 0.01 (bases ~1 cm above the table top); solve_world.py writes the measured poses",
+ "_tcp_note": "official adapter + Pika: drawing default tcp_offset 0.1853 = 0.006 (adapter, not published) + 0.1943 - 0.015; calib/check_touch.py refines it",
+ "pika_adapter_thickness": 0.006,
+ "grippers": {
+  "left": {
+   "driver": "serial",
+   "port": "/dev/ttyUSB1",
+   "pos_cmd": 22,
+   "current_a": 1.0
+  },
+  "right": {
+   "driver": "serial",
+   "port": "/dev/ttyUSB0",
+   "pos_cmd": 22,
+   "current_a": 1.0
+  },
+  "_doc": "Pika over USB serial (robot PC: Ubuntu 22.04 + ROS2 humble, no ROS1 -> no pika_ros), pika_sdk protocol 460800 8N1; verify serial port mapping on your host before running; current_a: CURRENT (A, 0..2). driver 'ros' = legacy PikaGripperROS. Distance 0..0.09 m; USB3 Type-C, 24 V XT30; zero: gripper_check.py --set-zero. Doc https://agilexsupport.yuque.com/staff-hso6mo/peoot3/ikpluvz30nxwcnkx"
+ },
+ "wrist_T_vlink6_cam_cv": {
+  "left": null,
+  "right": null
+ },
+ "_wrist_default_from_drawing": [
+  [
+   0.0,
+   0.0,
+   1.0,
+   0.0683
+  ],
+  [
+   -1.0,
+   0.0,
+   0.0,
+   -0.009
+  ],
+  [
+   0.0,
+   -1.0,
+   0.0,
+   0.046
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "_wrist_note": "D405 optical frame (OpenCV) in the VIRTUAL link6 frame (x approach, y fingers). null -> spec default from the Pika drawing (x = adapter+0.1943-0.132, y = -0.009 left imager, z = +0.046 camera side; MEASURE both signs); replace with hand-eye result",
+ "gpu": {
+  "device": "<OPTIONAL_CUDA_GPU>",
+  "ik": "curobo (ultra_lavira_piper/assets/piper_pika/curobo.yml) or dls (CPU)"
+ },
+ "pika_mass_kg": 0.69,
+ "pika": {
+  "left": {
+   "cmd_to_width": null,
+   "hold_min_width_m": null
+  },
+  "right": {
+   "cmd_to_width": null,
+   "hold_min_width_m": null
+  },
+  "_doc": "written by gripper_check.py --write: cmd_to_width = [slope, intercept] with measured = slope * cmd + intercept (null = identity)"
+ },
+ "safety": {
+  "max_dq_tick_deg": 0.3,
+  "_doc": "SafetyCfg.max_dq_tick per 200 Hz tick (0.3 deg -> 1.05 rad/s ceiling); stop file /tmp/piper_stop (PIPER_STOP_FILE) halts every motion (no physical e-stop)"
+ }
+}

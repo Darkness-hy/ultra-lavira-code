@@ -1,0 +1,1 @@
+source: https://github.com/agilexrobotics/piper_ros @ ac41fcbcdda598f01b51cf6175ed9a24d0dacadc (src/piper_description/urdf), fetched 2026-10-19
