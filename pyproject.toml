@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ultra-lavira-marvin"
+version = "0.1.0"
+description = "Ultra-LaViRA: Interactive bimanual manipulation for Tianji Marvin Pro built on LaViRA (LA -> VA -> RA) + Preemptible Code Policy + RSI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "opencv-python>=4.5",
+    "PyYAML>=5.3",
+    "websockets>=11.0",
+    "httpx>=0.24",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "torch>=2.0",
+    # Install nvidia-curobo separately per NVIDIA's upstream instructions for optional --ik curobo.
+]
+voice = [
+    "faster-whisper>=1.0",
+    "onnxruntime>=1.16",
+]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+ultra-lavira-marvin = "ultra_lavira_marvin.ui.server:main"
+
+[tool.setuptools.packages.find]
+include = ["ultra_lavira_marvin*"]
+
+[tool.setuptools.package-data]
+ultra_lavira_marvin = [
+    "assets/*.urdf",
+    "assets/*.yml",
+    "ui/static/index.html",
+]

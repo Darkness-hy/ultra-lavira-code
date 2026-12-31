@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+.curobo_env/
+
+# Internal build/sync markers
+.scaffold_ready
+
+# Private site calibration, local camera configs & secrets
+# (keep config/*.example.json and config/*.example.yaml tracked)
+config/marvin_cell.json
+config/orin_rgbd_d435.yaml
+.env
+.env.*
+
+# External vendor SDKs and optional CAD meshes (see assets/README.md)
+third_party/
+ultra_lavira_marvin/assets/meshes/
+
+# Logs, backups, run outputs, and recorded media (keep assets/demo.gif tracked)
+logs/
+*.bak
+*.mp4
+*.avi
+*.log
+*.pid
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

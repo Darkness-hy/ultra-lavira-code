@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="marvin_m6_left">
+  <link name="arm_mount_link" />
+  <link name="j1_base" />
+  <joint name="mount_to_j1" type="fixed">
+    <parent link="arm_mount_link" />
+    <child link="j1_base" />
+    <origin xyz="0 0 0" rpy="-1.570796326794897 0.000000000000000 1.570796326794897" />
+  </joint>
+  <link name="link1" />
+  <joint name="joint1" type="revolute">
+    <parent link="j1_base" />
+    <child link="link1" />
+    <origin xyz="0.000000000000000 0.000000000000000 0.000000000000000" rpy="0.000000000000000 0.000000000000000 0.000000000000000" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.967059728390360" upper="2.967059728390360" effort="108.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link2" />
+  <joint name="joint2" type="revolute">
+    <parent link="link1" />
+    <child link="link2" />
+    <origin xyz="0.000000000000000 0.000000000000000 0.000000000000000" rpy="1.570796326794897 0.000000000000000 0.000000000000000" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.094395102393195" upper="2.094395102393195" effort="108.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link3" />
+  <joint name="joint3" type="revolute">
+    <parent link="link2" />
+    <child link="link3" />
+    <origin xyz="0.000000000000000 0.287000000000000 0.000000000000000" rpy="-1.570796326794897 0.000000000000000 0.000000000000000" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.967059728390360" upper="2.967059728390360" effort="66.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link4" />
+  <joint name="joint4" type="revolute">
+    <parent link="link3" />
+    <child link="link4" />
+    <origin xyz="0.018000000000000 0.000000000000000 0.000000000000000" rpy="-1.570796326794897 0.000000000000000 3.141592653589793" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.530727415391778" upper="1.047197551196598" effort="66.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link5" />
+  <joint name="joint5" type="revolute">
+    <parent link="link4" />
+    <child link="link5" />
+    <origin xyz="0.018000000000000 -0.314000000000000 0.000000000000000" rpy="-1.570796326794897 0.000000000000000 3.141592653589793" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.967059728390360" upper="2.967059728390360" effort="18.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link6" />
+  <joint name="joint6" type="revolute">
+    <parent link="link5" />
+    <child link="link6" />
+    <origin xyz="0.000000000000000 0.000000000000000 0.000000000000000" rpy="1.570796326794897 -1.570796326794897 0.000000000000000" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.047197551196598" upper="1.047197551196598" effort="18.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="link7" />
+  <joint name="joint7" type="revolute">
+    <parent link="link6" />
+    <child link="link7" />
+    <origin xyz="0.000000000000000 0.000000000000000 0.000000000000000" rpy="1.570796326794897 -1.570796326794897 0.000000000000000" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.570796326794897" upper="1.570796326794897" effort="18.0" velocity="3.141592653589793" />
+  </joint>
+  <link name="tcp_link" />
+  <joint name="joint_tcp" type="fixed">
+    <parent link="link7" />
+    <child link="tcp_link" />
+    <origin xyz="0 -0.095 0" rpy="1.570796326794897 -1.570796326794897 0.000000000000000" />
+  </joint>
+  <link name="vlink6" />
+  <joint name="joint_vlink6" type="fixed">
+    <parent link="tcp_link" />
+    <child link="vlink6" />
+    <origin xyz="0 0 0" rpy="0.000000000000000 -1.570796326794897 3.141592653589793" />
+  </joint>
+</robot>

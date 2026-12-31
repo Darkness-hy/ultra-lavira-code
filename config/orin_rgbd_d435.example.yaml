@@ -1,0 +1,44 @@
+# Standalone Intel RealSense D435 head RGB-D configuration for the camera host / NVIDIA Orin (e.g., <camera-host-ip>).
+# Copy to config/orin_rgbd_d435.yaml (and onto your camera host), fill in your D435 serial_no,
+# and launch on your ROS 2 Humble camera host, e.g.:
+#   source /opt/ros/humble/setup.bash
+#   ros2 launch realsense2_camera rs_launch.py   # or your platform vision bringup using this YAML
+#
+# Native 16:9 wide FOV: color 1280x720, depth 848x480 (high-accuracy D435 stereo profile).
+# align_depth_to_color aligns depth onto the 1280x720 color image.
+#
+# Expected ROS 2 topics:
+#   /camera/d435/color/image_raw                  (rgb8, 1280x720 @ 15 fps)
+#   /camera/d435/aligned_depth_to_color/image_raw (16UC1 Z16 aligned to color, 1280x720 @ 15 fps)
+#   /camera/d435/depth/image_rect_raw             (16UC1 Z16 native stereo, 848x480 @ 15 fps)
+#   /camera/d435/color/camera_info
+
+rgbd_cameras:
+  d435:
+    enabled: true
+    serial_no: ""
+    camera_namespace: "camera"
+    camera_name: "d435"
+    base_frame_id: "d435_link"
+    color:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 15
+      format: "RGB8"
+    depth:
+      enabled: true
+      width: 848
+      height: 480
+      fps: 15
+      format: "Z16"
+    enable_sync: true
+    enable_infra: false
+    enable_infra1: false
+    enable_infra2: false
+    enable_gyro: false
+    enable_accel: false
+    enable_motion: false
+    align_depth_to_color: true
+    publish_tf: true
+    pointcloud: false

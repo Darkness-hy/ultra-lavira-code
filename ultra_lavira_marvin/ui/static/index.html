@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ultra-LaViRA · Marvin Pro Interactive HUD</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0e1624;
+    --panel-alt: #131e31;
+    --border: rgba(148, 163, 184, 0.18);
+    --border-hi: rgba(56, 189, 248, 0.48);
+    --text: #e6eef8;
+    --muted: #8b9bb4;
+    --cyan: #22d3ee;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans);
+    background-image: linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .app { max-width: 1420px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 11px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: radial-gradient(circle at 30% 30%, #22d3ee, #0284c7 60%, #1e3a8a);
+    font-family: var(--mono); font-weight: 800; font-size: 13px; color: #04101c;
+  }
+  .title { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+  .subtitle { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 1px; }
+  .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: var(--muted);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.online { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+  .pill.offline { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  .pill.shadow { border-color: rgba(167, 139, 250, 0.5); color: #c4b5fd; background: rgba(139, 92, 246, 0.14); }
+  .pill.real { border-color: rgba(239, 68, 68, 0.65); color: #fecaca; background: rgba(239, 68, 68, 0.18); }
+  .state.IDLE { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; background: rgba(6, 78, 59, 0.45); }
+  .state.PLANNING { border-color: rgba(34, 211, 238, 0.7); color: #67e8f9; background: rgba(8, 51, 68, 0.6); }
+  .state.EXECUTING { border-color: rgba(59, 130, 246, 0.75); color: #93c5fd; background: rgba(23, 37, 84, 0.65); }
+  .state.HAND_HOLD, .state.PAUSED { border-color: rgba(245, 158, 11, 0.8); color: #fde68a; background: rgba(120, 53, 15, 0.6); }
+  .state.STOPPED, .state.ERROR { border-color: rgba(239, 68, 68, 0.9); color: #fecaca; background: rgba(127, 29, 29, 0.75); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 12px; flex: 1; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+  }
+  .stage { position: relative; background: #04070c; aspect-ratio: 4 / 3; max-height: 540px; width: 100%; }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .banner {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: none;
+    padding: 7px 14px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+  }
+  .banner.show { display: block; }
+  .banner.hand { background: rgba(180, 83, 9, 0.92); border: 1px solid #fbbf24; color: #fffbeb; }
+  .banner.stop { background: rgba(185, 28, 28, 0.94); border: 1px solid #f87171; color: #fef2f2; }
+
+  .body { padding: 12px 13px; display: flex; flex-direction: column; gap: 10px; }
+  .form { display: flex; gap: 8px; }
+  .input {
+    flex: 1; padding: 10px 12px; border-radius: 9px; outline: none; font-size: 13px;
+    border: 1px solid rgba(148, 163, 184, 0.25); background: #070c16; color: var(--text);
+  }
+  .input:focus { border-color: var(--cyan); }
+  .btn {
+    padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); cursor: pointer;
+    background: var(--panel-alt); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border-hi); }
+  .btn-send { border-color: rgba(34, 211, 238, 0.55); background: rgba(14, 165, 233, 0.25); color: #e0f2fe; }
+  .btn-on { border-color: rgba(34, 211, 238, 0.65); background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+  .btn-live { border-color: rgba(16, 185, 129, 0.75); background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ctrls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn-stop { border-color: #f87171; background: linear-gradient(180deg, #dc2626, #991b1b); color: #fff; }
+  .btn-resume { border-color: rgba(52, 211, 153, 0.7); background: rgba(16, 185, 129, 0.22); color: #d1fae5; }
+  .btn-home { border-color: rgba(59, 130, 246, 0.65); background: rgba(37, 99, 235, 0.22); color: #dbeafe; }
+
+  .kv {
+    display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12px;
+    padding: 10px 13px; border-top: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  .k { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; padding-top: 2px; }
+  .v { color: #dbeafe; word-break: break-word; }
+
+  .log-card { flex: 1; min-height: 210px; max-height: 360px; }
+  .log { padding: 9px 11px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .ev {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 8px; padding: 7px 9px;
+    border-radius: 8px; background: rgba(8, 13, 24, 0.85); border: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px;
+  }
+  .tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+    text-transform: uppercase; background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+  }
+  .tag.stop, .tag.error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .tag.done, .tag.resume, .tag.home { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .tag.hand_hold { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+  .msg { color: #e2e8f0; word-break: break-word; }
+  .ts { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">UL</div>
+      <div>
+        <div class="title">Ultra-LaViRA · Marvin Pro Interactive HUD</div>
+        <div class="subtitle">LA → VA → RA Closed-Loop Bimanual Manipulation</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="pill offline" id="connBadge"><span class="dot"></span><span id="connText">Connecting</span></span>
+      <span class="pill state IDLE" id="stateBadge"><span class="dot"></span><span id="stateText">IDLE</span></span>
+      <span class="pill shadow" id="modeBadge"><span id="modeText">Shadow</span></span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="col">
+      <div class="card">
+        <div class="card-hdr">
+          <span>Live Camera Feed · SoM Overlay</span>
+          <span id="handsMeta">L: empty · R: empty</span>
+        </div>
+        <div class="stage">
+          <img id="camFeed" src="/stream" alt="Live camera stream with Set-of-Mark overlay" />
+          <div class="banner" id="banner"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="card">
+        <div class="card-hdr">
+          <span>Interaction &amp; Control</span>
+          <span id="speechMeta">Browser Web Speech</span>
+        </div>
+        <div class="body">
+          <form class="form" id="cmdForm">
+            <input class="input" id="cmdInput" type="text" autocomplete="off"
+                   placeholder="Enter a manipulation instruction (English or Chinese)..." />
+            <button class="btn btn-send" type="submit">Send</button>
+          </form>
+          <div class="row">
+            <button class="btn" id="micBtn" type="button">Mic: OFF</button>
+            <button class="btn btn-on" id="ttsBtn" type="button">TTS: ON</button>
+            <span class="hint" id="micStatus">Click Mic to speak</span>
+          </div>
+          <div class="ctrls">
+            <button class="btn btn-stop" id="stopBtn" type="button" title="Emergency soft-stop (Esc)">STOP</button>
+            <button class="btn btn-resume" id="resumeBtn" type="button">RESUME</button>
+            <button class="btn btn-home" id="homeBtn" type="button">HOME</button>
+          </div>
+        </div>
+        <div class="kv">
+          <span class="k">Goal</span><span class="v" id="kvGoal">—</span>
+          <span class="k">Skill</span><span class="v" id="kvSkill">—</span>
+          <span class="k">Status</span><span class="v" id="kvSub">Ready</span>
+          <span class="k">Reply</span><span class="v" id="kvReply">—</span>
+        </div>
+      </div>
+
+      <div class="card log-card">
+        <div class="card-hdr">
+          <span>Event &amp; Action Timeline</span>
+          <span id="evCount">0</span>
+        </div>
+        <div class="log" id="timeline"><div class="hint">Waiting for LA → VA → RA events...</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const connBadge = $("connBadge"), connText = $("connText");
+  const stateBadge = $("stateBadge"), stateText = $("stateText");
+  const modeBadge = $("modeBadge"), modeText = $("modeText");
+  const handsMeta = $("handsMeta"), speechMeta = $("speechMeta");
+  const camFeed = $("camFeed"), banner = $("banner");
+  const cmdForm = $("cmdForm"), cmdInput = $("cmdInput");
+  const micBtn = $("micBtn"), ttsBtn = $("ttsBtn"), micStatus = $("micStatus");
+  const stopBtn = $("stopBtn"), resumeBtn = $("resumeBtn"), homeBtn = $("homeBtn");
+  const kvGoal = $("kvGoal"), kvSkill = $("kvSkill"), kvSub = $("kvSub"), kvReply = $("kvReply");
+  const timeline = $("timeline"), evCount = $("evCount");
+
+  let ws = null, retryTimer = null, serverAsr = false, ttsOn = true, micOn = false;
+  let recog = null, audioCtx = null, mediaStream = null, audioProc = null, audioSrc = null;
+  let ttsCtx = null, ttsSrc = null;
+
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+  const fmtTs = (ts) => new Date((ts || Date.now() / 1000) * 1000).toTimeString().slice(0, 8);
+  const sendWs = (obj) => {
+    if (ws && ws.readyState === WebSocket.OPEN) { ws.send(JSON.stringify(obj)); return true; }
+    return false;
+  };
+
+  async function postApi(path, body) {
+    try {
+      const r = await fetch(path, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}),
+      });
+      if (r.ok) { const d = await r.json(); if (d && d.status) applyStatus(d.status); }
+    } catch (_) {}
+  }
+
+  function cancelSpeech() {
+    if (ttsSrc) { try { ttsSrc.stop(); ttsSrc.disconnect(); } catch (_) {} ttsSrc = null; }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    sendWs({ type: "barge_in" });
+  }
+
+  function speakBrowser(text) {
+    if (!window.speechSynthesis || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = /[\u4e00-\u9fff]/.test(text) ? "zh-CN" : "en-US";
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function speakText(text, b64) {
+    if (!ttsOn || !text) return;
+    cancelSpeech();
+    if (b64) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try {
+          if (!ttsCtx) ttsCtx = new AC();
+          if (ttsCtx.state === "suspended") ttsCtx.resume().catch(() => {});
+          const bin = atob(b64), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          ttsCtx.decodeAudioData(bytes.buffer.slice(0)).then((buf) => {
+            const src = ttsCtx.createBufferSource();
+            src.buffer = buf; src.connect(ttsCtx.destination); ttsSrc = src;
+            src.onended = () => { if (ttsSrc === src) ttsSrc = null; };
+            src.start(0);
+          }).catch(() => speakBrowser(text));
+          return;
+        } catch (_) {}
+      }
+    }
+    speakBrowser(text);
+  }
+
+  function normalizeState(raw) {
+    const u = String(raw || "IDLE").toUpperCase();
+    return u === "STOPPED_HOLD" ? "STOPPED" : (u === "THINKING" ? "PLANNING" : u);
+  }
+
+  function applyStatus(msg) {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "tts") {
+      if (msg.text) kvReply.textContent = msg.text;
+      speakText(String(msg.text || ""), String(msg.b64 || ""));
+      return;
+    }
+    if (typeof msg.asr_enabled === "boolean") {
+      serverAsr = msg.asr_enabled;
+      speechMeta.textContent = serverAsr ? `Local ASR (${msg.asr_backend || "whisper"})` : "Browser Web Speech";
+    }
+    if (typeof msg.tts_enabled === "boolean") {
+      ttsOn = msg.tts_enabled;
+      ttsBtn.textContent = ttsOn ? "TTS: ON" : "TTS: OFF";
+      ttsBtn.classList.toggle("btn-on", ttsOn);
+    }
+    if (typeof msg.shadow === "boolean" || msg.mode) {
+      const isShadow = typeof msg.shadow === "boolean" ? msg.shadow : String(msg.mode) !== "real";
+      modeBadge.className = "pill " + (isShadow ? "shadow" : "real");
+      modeText.textContent = isShadow ? "Shadow" : "Real";
+    }
+    const st = normalizeState(msg.state);
+    stateBadge.className = "pill state " + st;
+    stateText.textContent = st;
+
+    banner.className = "banner";
+    if (st === "HAND_HOLD" || msg.hand_hold) {
+      banner.textContent = "HUMAN HAND DETECTED — HOLDING SAFELY";
+      banner.classList.add("show", "hand");
+    } else if (st === "STOPPED" || msg.stopped) {
+      banner.textContent = "STOPPED — CLICK RESUME OR HOME TO CONTINUE";
+      banner.classList.add("show", "stop");
+    }
+
+    const h = msg.robot_hands || msg.hands || {};
+    handsMeta.textContent = `L: ${h.left || "empty"} · R: ${h.right || "empty"}`;
+    kvGoal.textContent = msg.active_goal || msg.active_task || msg.transcript || "—";
+    kvSkill.textContent = msg.skill || "—";
+    kvSub.textContent = msg.substatus || msg.subtask || msg.message || st;
+    if (msg.last_reply) kvReply.textContent = msg.last_reply;
+
+    const events = msg.events || msg.recent_events;
+    if (Array.isArray(events)) {
+      evCount.textContent = String(events.length);
+      timeline.innerHTML = events.length === 0
+        ? '<div class="hint">Waiting for LA → VA → RA events...</div>'
+        : events.slice().reverse().map((ev) => {
+            const k = String(ev.type || ev.kind || "info").toLowerCase();
+            const txt = ev.message || ev.msg || ev.reply || ev.reason || JSON.stringify(ev);
+            return `<div class="ev"><span class="tag ${esc(k)}">${esc(k)}</span>` +
+                   `<span class="msg">${esc(txt)}</span><span class="ts">${fmtTs(ev.ts)}</span></div>`;
+          }).join("");
+    }
+  }
+
+  function submitCmd(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    cancelSpeech();
+    if (!sendWs({ type: "command", text: clean })) postApi("/api/command", { text: clean });
+  }
+
+  function toPcm16k(buf, rate) {
+    const ratio = rate / 16000, n = Math.max(1, Math.floor(buf.length / ratio)), out = new Int16Array(n);
+    for (let i = 0; i < n; i++) {
+      const idx = i * ratio, i0 = Math.floor(idx), i1 = Math.min(buf.length - 1, i0 + 1), f = idx - i0;
+      const s = Math.max(-1, Math.min(1, buf[i0] * (1 - f) + buf[i1] * f));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out;
+  }
+
+  function stopMic() {
+    micOn = false;
+    if (recog) { try { recog.onend = null; recog.stop(); } catch (_) {} recog = null; }
+    if (audioProc) { try { audioProc.disconnect(); } catch (_) {} audioProc = null; }
+    if (audioSrc) { try { audioSrc.disconnect(); } catch (_) {} audioSrc = null; }
+    if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+    if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
+    micBtn.classList.remove("btn-live");
+    micBtn.textContent = "Mic: OFF";
+    micStatus.textContent = "Click Mic to speak";
+  }
+
+  async function startMic() {
+    cancelSpeech();
+    if (serverAsr) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micStatus.textContent = "Microphone unavailable in this browser context";
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true }, video: false });
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        audioSrc = audioCtx.createMediaStreamSource(mediaStream);
+        audioProc = audioCtx.createScriptProcessor(1024, 1, 1);
+        audioProc.onaudioprocess = (ev) => {
+          if (micOn && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(toPcm16k(ev.inputBuffer.getChannelData(0), audioCtx.sampleRate).buffer);
+          }
+        };
+        audioSrc.connect(audioProc); audioProc.connect(audioCtx.destination);
+        micOn = true; micBtn.classList.add("btn-live"); micBtn.textContent = "Mic: LIVE";
+        micStatus.textContent = "Streaming audio to local ASR...";
+      } catch (_) { micStatus.textContent = "Mic permission denied"; stopMic(); }
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { micStatus.textContent = "Browser Web Speech unavailable (use text or --asr)"; return; }
+    recog = new SR();
+    recog.continuous = true; recog.interimResults = true;
+    recog.onstart = () => { micOn = true; micBtn.classList.add("btn-live"); micBtn.textContent = "Mic: LIVE"; micStatus.textContent = "Listening..."; };
+    recog.onspeechstart = () => cancelSpeech();
+    recog.onresult = (ev) => {
+      cancelSpeech();
+      let fin = "", intr = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+        else intr += ev.results[i][0].transcript;
+      }
+      if (intr) micStatus.textContent = `Hearing: ${intr}`;
+      if (fin.trim()) { micStatus.textContent = `Sent: ${fin.trim()}`; submitCmd(fin.trim()); }
+    };
+    recog.onerror = (ev) => { micStatus.textContent = `Speech error: ${ev.error || "unknown"}`; };
+    recog.onend = () => { if (micOn && recog) { try { recog.start(); } catch (_) { stopMic(); } } };
+    recog.start();
+  }
+
+  function connectWs() {
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(`${proto}//${location.host}/ws`);
+    ws.binaryType = "arraybuffer";
+    ws.onopen = () => { connBadge.className = "pill online"; connText.textContent = "Connected"; };
+    ws.onmessage = (ev) => { if (typeof ev.data === "string") { try { applyStatus(JSON.parse(ev.data)); } catch (_) {} } };
+    ws.onclose = () => { connBadge.className = "pill offline"; connText.textContent = "Disconnected"; retryTimer = setTimeout(connectWs, 1500); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+  }
+
+  cmdForm.addEventListener("submit", (e) => { e.preventDefault(); const v = cmdInput.value.trim(); if (v) { cmdInput.value = ""; submitCmd(v); } });
+  micBtn.addEventListener("click", () => { if (micOn) stopMic(); else startMic(); });
+  ttsBtn.addEventListener("click", () => {
+    ttsOn = !ttsOn; if (!ttsOn) cancelSpeech();
+    ttsBtn.textContent = ttsOn ? "TTS: ON" : "TTS: OFF"; ttsBtn.classList.toggle("btn-on", ttsOn);
+    sendWs({ type: "tts_toggle", enabled: ttsOn });
+  });
+  stopBtn.addEventListener("click", () => { cancelSpeech(); if (!sendWs({ type: "stop", reason: "ui_stop" })) postApi("/api/stop", { reason: "ui_stop" }); });
+  resumeBtn.addEventListener("click", () => { if (!sendWs({ type: "resume" })) postApi("/api/resume", {}); });
+  homeBtn.addEventListener("click", () => { cancelSpeech(); if (!sendWs({ type: "home" })) postApi("/api/home", {}); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { cancelSpeech(); if (!sendWs({ type: "stop", reason: "hotkey_escape" })) postApi("/api/stop", { reason: "hotkey_escape" }); }
+  });
+  camFeed.onerror = () => { setTimeout(() => { camFeed.src = `/stream?t=${Date.now()}`; }, 1500); };
+  connectWs();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+{
+  "_doc": "Sanitized default cell template for Tianji Marvin Pro (M6-CCS-696 V4.0) + Omni-Gripper DM + RealSense D435 + D405GA cameras. Copy to config/marvin_cell.json and replace robot IP, sdk_dir, camera topics, and measured hand-eye extrinsics (head_T_cam2world_cv, base_T_world, wrist_T_vlink6_cam_cv) before live tabletop operation.",
+  "marvin": {
+    "ip": "192.168.1.190",
+    "vel_ratio": 10,
+    "acc_ratio": 10,
+    "max_vel_ratio": 30,
+    "max_acc_ratio": 30,
+    "sdk_dir": "/path/to/TJ_FX_ROBOT_CONTRL_SDK"
+  },
+  "robot": {
+    "arm": {
+      "model": "tianji_marvin_m6_ccs_696_v40",
+      "ip": "192.168.1.190",
+      "vel_ratio": 10,
+      "acc_ratio": 10,
+      "ndof": 7
+    },
+    "gripper": "omni_dm",
+    "backend_spec": "marvin_m6_ccs_40"
+  },
+  "pedestal": {
+    "xyz": [0.0, -0.62, 0.0],
+    "yaw_deg": 180.0
+  },
+  "table_z": 0.766,
+  "tcp_offset": 0.154,
+  "fingertip_past_tcp": 0.015,
+  "joint_sign": {
+    "left": [1, 1, 1, 1, 1, 1, 1],
+    "right": [1, 1, 1, 1, 1, 1, 1]
+  },
+  "joint_offset_rad": {
+    "left": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "right": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "bases": {
+    "left": [-0.2005, -0.62, 1.121],
+    "right": [0.2005, -0.62, 1.121]
+  },
+  "base_T_world": {
+    "left": [
+      [0.0, 0.0, -1.0, -0.2005],
+      [1.0, 0.0, 0.0, -0.62],
+      [0.0, -1.0, 0.0, 1.121],
+      [0.0, 0.0, 0.0, 1.0]
+    ],
+    "right": [
+      [0.0, 0.0, 1.0, 0.2005],
+      [1.0, 0.0, 0.0, -0.62],
+      [0.0, 1.0, 0.0, 1.121],
+      [0.0, 0.0, 0.0, 1.0]
+    ]
+  },
+  "arm_mount_T_env": {
+    "left": [
+      [1.0, 0.0, 0.0, -0.2005],
+      [0.0, 1.0, 0.0, -0.62],
+      [0.0, 0.0, 1.0, 1.121],
+      [0.0, 0.0, 0.0, 1.0]
+    ],
+    "right": [
+      [1.0, 0.0, 0.0, 0.2005],
+      [0.0, 1.0, 0.0, -0.62],
+      [0.0, 0.0, 1.0, 1.121],
+      [0.0, 0.0, 0.0, 1.0]
+    ]
+  },
+  "q_home_deg": {
+    "left": [120.0, -15.0, -115.0, -68.0, -45.0, 0.0, -75.0],
+    "right": [-120.0, -15.0, 115.0, -68.0, 45.0, 0.0, 75.0]
+  },
+  "head_T_cam2world_cv": [
+    [1.0, 0.0, 0.0, 0.0],
+    [0.0, -0.906307787036682, 0.4226182617406309, -0.516605041240057],
+    [0.0, -0.4226182617406309, -0.906307787036682, 1.24613640461494],
+    [0.0, 0.0, 0.0, 1.0]
+  ],
+  "wrist_T_vlink6_cam_cv": {
+    "left": [
+      [0.0, 0.0, 1.0, 0.057822],
+      [-1.0, 0.0, 0.0, 0.0],
+      [0.0, -1.0, 0.0, 0.06],
+      [0.0, 0.0, 0.0, 1.0]
+    ],
+    "right": [
+      [0.0, 0.0, 1.0, 0.057822],
+      [-1.0, 0.0, 0.0, 0.0],
+      [0.0, -1.0, 0.0, 0.06],
+      [0.0, 0.0, 0.0, 1.0]
+    ]
+  },
+  "ros2": {
+    "domain_id": 24,
+    "rmw_implementation": "rmw_fastrtps_cpp",
+    "sock_path": "/tmp/marvin_cam_bridge.sock",
+    "orin_ip": "192.168.1.100"
+  },
+  "cameras": {
+    "cam_head": {
+      "model": "realsense_d435",
+      "color_topic": "/camera/d435/color/image_raw",
+      "depth_topic": "/camera/d435/aligned_depth_to_color/image_raw",
+      "depth_fallback_topic": null,
+      "info_topic": "/camera/d435/color/camera_info",
+      "stream": [640, 480, 15],
+      "depth_scale": 0.001,
+      "K_override": null,
+      "dist_override": null,
+      "depth_corr": null
+    },
+    "cam_left_wrist": {
+      "model": "realsense_d405ga",
+      "color_topic": "/camera/left_wrist/image_nv12",
+      "depth_topic": "/camera/left_wrist/depth/image_raw",
+      "depth_fallback_topic": null,
+      "info_topic": "/camera/left_wrist/camera_info",
+      "stream": [1280, 720, 30],
+      "depth_scale": 0.0001,
+      "K_override": null,
+      "dist_override": null,
+      "depth_corr": null
+    },
+    "cam_right_wrist": {
+      "model": "realsense_d405ga",
+      "color_topic": "/camera/right_wrist/image_nv12",
+      "depth_topic": "/camera/right_wrist/depth/image_raw",
+      "depth_fallback_topic": null,
+      "info_topic": "/camera/right_wrist/camera_info",
+      "stream": [1280, 720, 30],
+      "depth_scale": 0.0001,
+      "K_override": null,
+      "dist_override": null,
+      "depth_corr": null
+    }
+  },
+  "grippers": {
+    "left": {
+      "driver": "dm_canfd",
+      "arm_ch": "A",
+      "motor_id": 1,
+      "min_pos": 0.0,
+      "max_pos": 1.6,
+      "kp": 3.0,
+      "kd": 0.12,
+      "invert": false,
+      "max_width_m": 0.072,
+      "tau_contact": 1.2
+    },
+    "right": {
+      "driver": "dm_canfd",
+      "arm_ch": "B",
+      "motor_id": 2,
+      "min_pos": 0.0,
+      "max_pos": 1.6,
+      "kp": 3.0,
+      "kd": 0.12,
+      "invert": false,
+      "max_width_m": 0.072,
+      "tau_contact": 1.2
+    }
+  },
+  "safety": {
+    "max_dq_tick_deg": 1.5,
+    "joint_margin_deg": 5.0,
+    "stop_file": "/tmp/marvin_stop"
+  },
+  "time_scale": 4.5
+}

@@ -1,0 +1,11 @@
+# Optional GPU collision-aware IK acceleration (--ik curobo; --ik cpu requires neither)
+# Install PyTorch matching your CUDA toolkit, plus nvidia-curobo per NVIDIA's upstream guide.
+# Note: cuRobo runs with load_meshes=False using pre-fitted collision spheres (no STL files required).
+# torch>=2.0
+
+# Optional local offline speech-to-text (--asr; Web HUD text & browser microphone work without these)
+# faster-whisper>=1.0
+# onnxruntime>=1.16
+
+# Development / test runner
+# pytest>=7.0

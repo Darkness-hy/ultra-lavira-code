@@ -1,0 +1,11 @@
+# Core CPU runtime, offline shadow mode, Web HUD, and VLM client (Python >= 3.9)
+numpy>=1.21
+scipy>=1.7
+opencv-python>=4.5
+PyYAML>=5.3
+websockets>=11.0
+httpx>=0.24
+
+# Real Tianji Marvin Pro hardware prerequisites (installed externally on the Linux robot host):
+#   1) Tianji TJ_FX_ROBOT_CONTRL_SDK (Apache-2.0): point MARVIN_SDK_DIR or config/marvin_cell.json -> marvin.sdk_dir
+#   2) ROS 2 Humble (rclpy, sensor_msgs, rmw_fastrtps_cpp) for live RealSense D435 / D405GA RGB-D camera streams
