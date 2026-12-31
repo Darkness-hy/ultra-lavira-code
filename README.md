@@ -2,7 +2,7 @@
 
 > Real-robot manipulation built on the **LaViRA pipeline (`LA → VA → RA`) + Code Policy + RSI (Recursive Self-Improvement)**.
 
-**Branches:** [`main`](https://github.com/Darkness-hy/ultra-lavira-code/tree/main) · [`day01-franka-pnp`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp) (Franka Panda tabletop) · [`day02-piper-pour`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour) (AgileX PiPER bimanual pouring)
+**Branches:** [`main`](https://github.com/Darkness-hy/ultra-lavira-code/tree/main) · [`day01-franka-pnp`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day01-franka-pnp) (Franka Panda tabletop) · [`day02-piper-pour`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour) (AgileX PiPER bimanual pouring) · [`day03-marvin-bimanual`](https://github.com/Darkness-hy/ultra-lavira-code/tree/day03-marvin-bimanual) (Tianji Marvin Pro interactive bimanual)
 
 <div align="center">
 <table>
@@ -18,6 +18,12 @@
         <img src="https://raw.githubusercontent.com/Darkness-hy/ultra-lavira-code/day02-piper-pour/assets/demo.gif" alt="Ultra-LaViRA AgileX PiPER Bimanual Pouring Demo" height="350">
       </a><br>
       <sub><b>AgileX PiPER · Bimanual Pouring &amp; Handover</b> (<a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day02-piper-pour"><code>day02-piper-pour</code></a>)</sub>
+    </td>
+    <td align="center" valign="bottom">
+      <a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day03-marvin-bimanual">
+        <img src="https://raw.githubusercontent.com/Darkness-hy/ultra-lavira-code/day03-marvin-bimanual/assets/demo.gif" alt="Ultra-LaViRA Tianji Marvin Pro Interactive Bimanual Demo" height="350">
+      </a><br>
+      <sub><b>Tianji Marvin Pro · Interactive Bimanual</b> (<a href="https://github.com/Darkness-hy/ultra-lavira-code/tree/day03-marvin-bimanual"><code>day03-marvin-bimanual</code></a>)</sub>
     </td>
   </tr>
 </table>
